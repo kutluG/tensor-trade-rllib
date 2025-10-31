@@ -1,0 +1,93 @@
+# Hyperparameter Search Space Configuration
+# This file defines the search space for Ray Tune hyperparameter optimization
+
+# Discount factor (gamma): Controls how much the agent values future rewards
+# Higher values (closer to 1.0) make the agent more far-sighted
+# Lower values make it focus on immediate rewards
+gamma:
+  - 0.95   # Short-term focus
+  - 0.99   # Balanced
+  - 0.999  # Long-term focus
+
+# Learning rate: Step size for policy updates
+# Smaller values lead to more stable but slower learning
+# Larger values speed up learning but may be unstable
+lr:
+  - 1.0e-5  # Very conservative
+  - 5.0e-5  # Recommended starting point
+  - 1.0e-4  # Aggressive
+
+# Neural network architecture: Hidden layer sizes
+# Larger networks can learn more complex patterns but require more data
+# Format: [layer1_size, layer2_size]
+fcnet_hiddens:
+  - [64, 64]      # Small network (fast training)
+  - [128, 128]    # Medium network (balanced)
+  - [256, 128]    # Large network (more capacity)
+  - [256, 256]    # Very large network
+
+# SGD mini-batch size: Number of samples per gradient update
+# Larger batches provide more stable gradients but use more memory
+# Must be smaller than train_batch_size
+sgd_minibatch_size:
+  - 128   # Small batches
+  - 256   # Medium batches
+  - 512   # Large batches
+
+# Training batch size: Total samples collected before policy update
+# Larger values provide better estimates but slower iterations
+train_batch_size:
+  - 4000  # Standard
+  - 8000  # Large (more stable)
+
+# Number of SGD iterations: How many times to iterate over each batch
+# More iterations = better optimization but longer training time
+num_sgd_iter:
+  - 20    # Fast
+  - 30    # Standard
+  - 40    # Thorough
+
+# Entropy coefficient: Encourages exploration
+# Higher values = more exploration (good early in training)
+# Lower values = more exploitation (good later in training)
+entropy_coeff:
+  - 0.0   # Pure exploitation
+  - 0.01  # Balanced
+  - 0.05  # High exploration
+
+# Value function loss coefficient
+# Controls the importance of value function accuracy
+vf_loss_coeff:
+  - 0.5   # Lower emphasis
+  - 1.0   # Standard
+  - 2.0   # Higher emphasis
+
+# PPO clip parameter: Limits policy updates
+# Smaller values = more conservative updates
+# Larger values = more aggressive updates
+clip_param:
+  - 0.1   # Very conservative
+  - 0.2   # Conservative
+  - 0.3   # Standard
+
+# Number of rollout workers: Parallel environment instances
+# More workers = faster data collection but more CPU usage
+# Set based on your CPU cores
+num_workers: 2
+
+# Number of GPUs: For neural network training
+# 0 = CPU only, 1 = single GPU, fractional values for sharing
+num_gpus: 0
+
+# Observation filter: Normalizes observations for stable training
+# Options: "NoFilter", "MeanStdFilter"
+observation_filter: "MeanStdFilter"
+
+# Window size: Number of time steps in observation window
+window_size: 10
+
+# Maximum training iterations per trial
+max_iterations: 100
+
+# Data configuration
+data_path: "data/sample_data.csv"

@@ -1,0 +1,141 @@
+# Example Configuration for Different Trading Scenarios
+
+# This file provides example configurations for various trading use cases
+
+# === CONFIGURATION 1: Conservative Trading ===
+# Lower risk, stable returns, minimal drawdown
+conservative_trading:
+  reward_scheme:
+    type: "risk_adjusted"
+    algorithm: "sortino"  # Focuses on downside risk
+    risk_free_rate: 0.02
+  
+  ppo:
+    gamma: 0.999          # Very long-term focus
+    lr: 1.0e-5           # Conservative learning
+    entropy_coeff: 0.0    # Minimal exploration
+    clip_param: 0.1       # Very conservative updates
+  
+  environment:
+    max_allowed_loss: 0.2  # Stop at 20% drawdown
+
+# === CONFIGURATION 2: Aggressive Trading ===
+# Higher risk, potentially higher returns
+aggressive_trading:
+  reward_scheme:
+    type: "simple"        # Direct profit focus
+  
+  ppo:
+    gamma: 0.95           # Short-term focus
+    lr: 1.0e-4           # Aggressive learning
+    entropy_coeff: 0.05   # High exploration
+    clip_param: 0.3       # Standard updates
+    fcnet_hiddens: [256, 256]  # Larger network
+  
+  environment:
+    max_allowed_loss: 0.5  # Allow larger drawdowns
+
+# === CONFIGURATION 3: Intraday Trading ===
+# Short time horizons, frequent trades
+intraday_trading:
+  environment:
+    window_size: 5        # Shorter observation window
+    commission: 0.0005    # Lower commission for frequent trading
+  
+  reward_scheme:
+    type: "penalty"
+    trade_penalty: 0.0001  # Small penalty for each trade
+  
+  ppo:
+    gamma: 0.95           # Short-term rewards
+    train_batch_size: 2000
+    sgd_minibatch_size: 64
+
+# === CONFIGURATION 4: Long-Term Investing ===
+# Long holding periods, fewer trades
+longterm_investing:
+  environment:
+    window_size: 20       # Longer observation window
+    commission: 0.001
+  
+  reward_scheme:
+    type: "risk_adjusted"
+    algorithm: "sharpe"
+    window_size: 50       # Longer window for metrics
+  
+  ppo:
+    gamma: 0.999          # Very long-term focus
+    fcnet_hiddens: [256, 256, 128]  # Deeper network
+
+# === CONFIGURATION 5: Multi-Asset Portfolio ===
+# Trading multiple assets simultaneously
+multi_asset:
+  action_scheme:
+    type: "continuous"    # Continuous allocation
+  
+  reward_scheme:
+    type: "risk_adjusted"
+    algorithm: "sharpe"
+  
+  ppo:
+    fcnet_hiddens: [512, 256, 128]  # Larger network for complexity
+    train_batch_size: 8000
+    num_sgd_iter: 40
+
+# === CONFIGURATION 6: Quick Prototyping ===
+# Fast training for testing ideas
+quick_prototype:
+  training:
+    max_iterations: 50    # Fewer iterations
+  
+  ppo:
+    fcnet_hiddens: [64, 64]  # Smaller network
+    train_batch_size: 2000
+    num_workers: 1
+  
+  evaluation:
+    evaluation_interval: 5
+    evaluation_duration: 5
+
+# === CONFIGURATION 7: Production Training ===
+# Full-scale training with best practices
+production:
+  training:
+    max_iterations: 500
+    checkpoint_frequency: 25
+    early_stopping:
+      enabled: true
+      patience: 50
+  
+  ppo:
+    fcnet_hiddens: [256, 256]
+    train_batch_size: 8000
+    sgd_minibatch_size: 256
+    num_sgd_iter: 40
+  
+  rollout:
+    num_rollout_workers: 4
+  
+  evaluation:
+    evaluation_interval: 10
+    evaluation_duration: 20
+    evaluation_parallel_to_training: true
+  
+  resources:
+    num_gpus: 1  # Use GPU if available
+
+# === CONFIGURATION 8: Cryptocurrency Trading ===
+# High volatility, 24/7 market
+crypto_trading:
+  environment:
+    commission: 0.002     # Higher crypto exchange fees
+    max_allowed_loss: 0.4
+  
+  reward_scheme:
+    type: "risk_adjusted"
+    algorithm: "sortino"  # Better for volatile assets
+  
+  ppo:
+    gamma: 0.99
+    entropy_coeff: 0.02   # Higher exploration for volatility
+    fcnet_hiddens: [256, 128]

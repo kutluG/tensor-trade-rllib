@@ -1,0 +1,104 @@
+# Training Configuration for Single Agent Training
+# Use this configuration when training a single agent with fixed hyperparameters
+
+# Data Configuration
+data_path: "data/sample_data.csv"
+train_ratio: 0.8  # 80% training, 20% testing
+
+# Environment Configuration
+environment:
+  initial_balance: 10000.0  # Starting capital
+  commission: 0.001         # 0.1% commission per trade
+  window_size: 10           # Observation window (number of time steps)
+  max_allowed_loss: 0.5     # Maximum drawdown before episode termination (50%)
+  max_episode_steps: 1000   # Maximum steps per episode
+
+# Action Scheme Configuration
+action_scheme:
+  type: "simple"  # Options: "simple", "managed_risk", "continuous"
+  # For simple: discrete actions (hold, buy, sell)
+  # For managed_risk: includes stop-loss and take-profit
+  # For continuous: continuous position sizing
+
+# Reward Scheme Configuration
+reward_scheme:
+  type: "risk_adjusted"  # Options: "simple", "risk_adjusted", "penalty", "pbr"
+  # For risk_adjusted:
+  algorithm: "sharpe"  # Options: "sharpe", "sortino", "calmar"
+  risk_free_rate: 0.0
+  window_size: 10
+  # For penalty:
+  # trade_penalty: 0.001
+  # drawdown_penalty: 1.0
+  # max_drawdown_threshold: 0.1
+
+# PPO Hyperparameters
+ppo:
+  # Core parameters
+  gamma: 0.99              # Discount factor
+  lr: 5.0e-5              # Learning rate
+  
+  # Network architecture
+  fcnet_hiddens: [128, 128]      # Hidden layer sizes
+  fcnet_activation: "relu"        # Activation function
+  vf_share_layers: false          # Separate value function network
+  
+  # Training parameters
+  train_batch_size: 4000          # Total samples per training iteration
+  sgd_minibatch_size: 128         # Mini-batch size for SGD
+  num_sgd_iter: 30                # Number of SGD iterations per batch
+  
+  # PPO-specific
+  clip_param: 0.3                 # PPO clipping parameter
+  entropy_coeff: 0.01             # Entropy bonus for exploration
+  vf_loss_coeff: 1.0             # Value function loss coefficient
+  
+  # Advanced parameters
+  lambda: 0.95                    # GAE lambda
+  kl_coeff: 0.2                  # KL divergence coefficient
+  kl_target: 0.01                # Target KL divergence
+
+# Rollout Configuration
+rollout:
+  num_rollout_workers: 2          # Number of parallel workers
+  num_envs_per_worker: 1          # Environments per worker
+  observation_filter: "MeanStdFilter"  # Observation normalization
+  batch_mode: "truncate_episodes"      # Batch collection mode
+
+# Resource Configuration
+resources:
+  num_gpus: 0                     # Number of GPUs (0 = CPU only)
+  num_cpus_per_worker: 1          # CPUs per worker
+  num_gpus_per_worker: 0          # GPUs per worker
+
+# Evaluation Configuration
+evaluation:
+  evaluation_interval: 10         # Evaluate every N training iterations
+  evaluation_duration: 10         # Number of episodes for evaluation
+  evaluation_num_workers: 1       # Workers for evaluation
+  evaluation_parallel_to_training: true
+
+# Training Loop Configuration
+training:
+  max_iterations: 200             # Maximum training iterations
+  checkpoint_frequency: 10        # Save checkpoint every N iterations
+  checkpoint_at_end: true         # Save final checkpoint
+  
+  # Early stopping
+  early_stopping:
+    enabled: true
+    patience: 20                  # Stop if no improvement for N iterations
+    metric: "episode_reward_mean"
+    mode: "max"                   # "max" or "min"
+
+# Monitoring Configuration
+monitoring:
+  tensorboard: true               # Enable TensorBoard logging
+  log_level: "INFO"              # Logging level
+  verbose: 1                      # Verbosity (0, 1, or 2)
+
+# Output Configuration
+output:
+  results_dir: "results"
+  checkpoint_dir: "checkpoints"
+  log_dir: "logs"
